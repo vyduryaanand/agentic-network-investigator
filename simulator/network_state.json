@@ -1,0 +1,52 @@
+
+{
+  "incident": {
+    "id": "INC-1001",
+    "description": "Employees in VLAN 10 cannot access application servers in VLAN 20.",
+    "source_vlan": 10,
+    "destination_vlan": 20,
+    "expected_behavior": "Devices in VLAN 10 should communicate with application servers in VLAN 20."
+  },
+  "devices": [
+    {
+      "hostname": "SW1",
+      "type": "Cisco Catalyst Switch",
+      "management_ip": "192.168.1.10",
+      "status": "reachable",
+      "vlans": [10, 20],
+      "interfaces": {
+        "GigabitEthernet0/1": {
+          "type": "trunk",
+          "status": "up",
+          "allowed_vlans": [10],
+          "native_vlan": 1
+        }
+      }
+    },
+    {
+      "hostname": "R1",
+      "type": "Cisco ISR Router",
+      "management_ip": "192.168.1.1",
+      "status": "reachable",
+      "interfaces": {
+        "GigabitEthernet0/0.10": {
+          "status": "up",
+          "encapsulation": "dot1q",
+          "vlan": 10,
+          "ip_address": "192.168.10.1"
+        },
+        "GigabitEthernet0/0.20": {
+          "status": "up",
+          "encapsulation": "dot1q",
+          "vlan": 20,
+          "ip_address": "192.168.20.1"
+        }
+      }
+    }
+  ],
+  "connectivity": {
+    "vlan10_to_vlan10": "success",
+    "vlan20_to_vlan20": "success",
+    "vlan10_to_vlan20": "failure"
+  }
+}

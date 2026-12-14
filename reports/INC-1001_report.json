@@ -1,0 +1,150 @@
+{
+    "report_generated_at": "2026-12-14T21:13:16.440380+05:30",
+    "incident": {
+        "incident_id": "INC-1001",
+        "description": "Employees in VLAN 10 cannot access application servers in VLAN 20.",
+        "source_vlan": 10,
+        "destination_vlan": 20
+    },
+    "investigation": {
+        "investigation_cycles": 1,
+        "diagnostic_tools_executed": [
+            "device_inventory",
+            "connectivity_test",
+            "vlan_trunk_diagnostics",
+            "router_diagnostics",
+            "knowledge_retrieval"
+        ],
+        "collected_evidence": [
+            {
+                "tool": "device_inventory",
+                "result": [
+                    {
+                        "hostname": "SW1",
+                        "type": "Cisco Catalyst Switch",
+                        "management_ip": "192.168.1.10",
+                        "status": "reachable"
+                    },
+                    {
+                        "hostname": "R1",
+                        "type": "Cisco ISR Router",
+                        "management_ip": "192.168.1.1",
+                        "status": "reachable"
+                    }
+                ]
+            },
+            {
+                "tool": "connectivity_test",
+                "result": {
+                    "source_vlan": 10,
+                    "destination_vlan": 20,
+                    "result": "failure",
+                    "reachable": false
+                }
+            },
+            {
+                "tool": "vlan_trunk_diagnostics",
+                "result": {
+                    "hostname": "SW1",
+                    "configured_vlans": [
+                        10,
+                        20
+                    ],
+                    "trunk_interfaces": [
+                        {
+                            "interface": "GigabitEthernet0/1",
+                            "status": "up",
+                            "allowed_vlans": [
+                                10
+                            ],
+                            "missing_vlans": [
+                                20
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "tool": "router_diagnostics",
+                "result": {
+                    "hostname": "R1",
+                    "device_status": "reachable",
+                    "interfaces": [
+                        {
+                            "interface": "GigabitEthernet0/0.10",
+                            "status": "up",
+                            "encapsulation": "dot1q",
+                            "vlan": 10,
+                            "ip_address": "192.168.10.1"
+                        },
+                        {
+                            "interface": "GigabitEthernet0/0.20",
+                            "status": "up",
+                            "encapsulation": "dot1q",
+                            "vlan": 20,
+                            "ip_address": "192.168.20.1"
+                        }
+                    ]
+                }
+            },
+            {
+                "tool": "knowledge_retrieval",
+                "result": [
+                    {
+                        "content": "VLAN COMMUNICATION\n\nVLANs are used to logically segment a network into separate broadcast domains.\nDevices belonging to different VLANs require Layer 3 routing to communicate.",
+                        "matched_keywords": [
+                            "communication",
+                            "vlan"
+                        ]
+                    },
+                    {
+                        "content": "INTER-VLAN ROUTING\n\nInter-VLAN routing enables communication between different VLANs.\nA router-on-a-stick configuration uses subinterfaces with 802.1Q encapsulation.\nEach subinterface is associated with a specific VLAN and IP address.",
+                        "matched_keywords": [
+                            "communication",
+                            "vlan"
+                        ]
+                    },
+                    {
+                        "content": "SWITCH TRUNK CONFIGURATION\n\nA trunk link carries traffic belonging to multiple VLANs between network devices.\nThe allowed VLAN list determines which VLAN traffic can pass through a trunk.\nIf a VLAN is missing from the allowed VLAN list, traffic belonging to that VLAN cannot traverse the trunk.",
+                        "matched_keywords": [
+                            "trunk",
+                            "vlan"
+                        ]
+                    },
+                    {
+                        "content": "TROUBLESHOOTING TRUNK ISSUES\n\nWhen devices in different VLANs cannot communicate, inspect:\n1. Whether the required VLANs exist on the switch.\n2. Whether the trunk interface is operational.\n3. Whether the required VLANs are allowed on the trunk.\n4. Whether the router subinterfaces are configured correctly.\n5. Whether the router interfaces are operational.",
+                        "matched_keywords": [
+                            "trunk"
+                        ]
+                    },
+                    {
+                        "content": "CONNECTIVITY TESTING\n\nPing tests can help determine whether two network endpoints can communicate.\nIf communication within individual VLANs succeeds but communication between VLANs fails, investigate Layer 3 routing and trunk VLAN forwarding.",
+                        "matched_keywords": [
+                            "communication",
+                            "trunk",
+                            "vlan"
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "root_cause_analysis": {
+        "probable_root_cause": "VLAN 20 is missing from the allowed VLAN list on SW1 interface GigabitEthernet0/1.",
+        "confidence": "High",
+        "supporting_evidence": [
+            "VLAN 20 is missing from the allowed VLAN list on SW1 interface GigabitEthernet0/1."
+        ]
+    },
+    "recommendation": {
+        "action": "Update the switch trunk configuration.",
+        "device": "SW1",
+        "interface": "GigabitEthernet0/1",
+        "example_command": "switchport trunk allowed vlan add 20",
+        "verification_steps": [
+            "Check the trunk allowed VLAN list.",
+            "Confirm VLAN 20 is permitted.",
+            "Test connectivity between VLAN 10 and VLAN 20."
+        ]
+    }
+}

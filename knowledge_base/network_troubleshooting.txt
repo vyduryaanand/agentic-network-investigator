@@ -1,0 +1,39 @@
+
+NETWORK TROUBLESHOOTING KNOWLEDGE BASE
+
+TOPIC: VLAN COMMUNICATION
+
+VLANs are used to logically segment a network into separate broadcast domains.
+Devices belonging to different VLANs require Layer 3 routing to communicate.
+
+TOPIC: INTER-VLAN ROUTING
+
+Inter-VLAN routing enables communication between different VLANs.
+A router-on-a-stick configuration uses subinterfaces with 802.1Q encapsulation.
+Each subinterface is associated with a specific VLAN and IP address.
+
+TOPIC: SWITCH TRUNK CONFIGURATION
+
+A trunk link carries traffic belonging to multiple VLANs between network devices.
+The allowed VLAN list determines which VLAN traffic can pass through a trunk.
+If a VLAN is missing from the allowed VLAN list, traffic belonging to that VLAN cannot traverse the trunk.
+
+TOPIC: TROUBLESHOOTING TRUNK ISSUES
+
+When devices in different VLANs cannot communicate, inspect:
+1. Whether the required VLANs exist on the switch.
+2. Whether the trunk interface is operational.
+3. Whether the required VLANs are allowed on the trunk.
+4. Whether the router subinterfaces are configured correctly.
+5. Whether the router interfaces are operational.
+
+TOPIC: ROUTER SUBINTERFACES
+
+Router subinterfaces support multiple VLANs on a physical router interface.
+The encapsulation dot1Q command associates a subinterface with a VLAN.
+The subinterface should have the correct IP address and should be operational.
+
+TOPIC: CONNECTIVITY TESTING
+
+Ping tests can help determine whether two network endpoints can communicate.
+If communication within individual VLANs succeeds but communication between VLANs fails, investigate Layer 3 routing and trunk VLAN forwarding.
